@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { FaEye, FaTrash } from "react-icons/fa";
 import DashboardLayout from "../../layouts/DashboardLayout";
@@ -28,6 +29,8 @@ const Applications = () => {
   const [applications, setApplications] = useState([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
+  const [deleteId, setDeleteId] = useState(null);
+const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const [stats, setStats] = useState({
     total: 0,
@@ -137,11 +140,13 @@ const Applications = () => {
     </div>
   );
 
-  const handleDelete = async (id) => {
-    await deleteApplication(id);
-    fetchData();
-    toast.success("Deleted");
-  };
+ const handleDelete = async () => {
+  await deleteApplication(deleteId);
+  fetchData();
+  setShowDeleteModal(false);
+  setDeleteId(null);
+  toast.success("Deleted");
+};
 
   // ✅ ACTIONS
   const actionTemplate = (row) => (
@@ -157,7 +162,10 @@ const Applications = () => {
 
     <button
       className="action-btn delete"
-      onClick={() => handleDelete(row._id)}
+      onClick={() => {
+  setDeleteId(row._id);
+  setShowDeleteModal(true);
+}}
     >
       <FaTrash />
     </button>
@@ -392,9 +400,69 @@ const Applications = () => {
   display: none;
 }
 
+/* ===== DELETE MODAL ===== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.modal-box {
+  background: white;
+  padding: 20px;
+  border-radius: 14px;
+  width: 300px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  animation: scaleIn 0.2s ease;
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 `}</style>
 
       </div>
+      {showDeleteModal && (
+  <div className="modal-overlay">
+    <div className="modal-box">
+      <h6 className="fw-bold mb-2">Delete Application?</h6>
+      <p className="text-muted mb-3">
+        Are you sure you want to delete this application?
+      </p>
+
+      <div className="d-flex justify-content-end gap-2">
+        <button
+          className="btn btn-light"
+          onClick={() => setShowDeleteModal(false)}
+        >
+          Cancel
+        </button>
+
+        <button
+          className="btn btn-danger"
+          onClick={handleDelete}
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+)}
     </DashboardLayout>
   );
 };

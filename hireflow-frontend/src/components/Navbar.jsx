@@ -1,6 +1,7 @@
+
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { FaUserShield, FaBars, FaTimes } from "react-icons/fa";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -8,22 +9,22 @@ const Navbar = () => {
   const token = localStorage.getItem("token");
 
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  const handleAdminClick = () => {
-    if (token) navigate("/admin/dashboard");
-    else navigate("/login");
-  };
+  useEffect(() => {
+    window.addEventListener("scroll", () => {
+      setScrolled(window.scrollY > 40);
+    });
+  }, []);
 
   return (
-    <nav className="navbar-pro">
+    <nav className={`navbar-pro ${scrolled ? "scrolled" : ""}`}>
       <div className="container-pro">
 
-        {/* LOGO */}
         <Link className="logo" to="/">
-          HireFlow
+          Hire<span>Flow</span>
         </Link>
 
-        {/* DESKTOP MENU */}
         <div className="nav-actions desktop">
           <Link
             to="/careers"
@@ -34,74 +35,68 @@ const Navbar = () => {
             Careers
           </Link>
 
-          <button className="btn-primary" onClick={handleAdminClick}>
+          <button className="btn-primary" onClick={() => navigate(token ? "/admin/dashboard" : "/login")}>
             <FaUserShield />
             {token ? "Dashboard" : "Admin Login"}
           </button>
         </div>
 
-        {/* MOBILE MENU ICON */}
         <div className="mobile-menu" onClick={() => setOpen(!open)}>
           {open ? <FaTimes /> : <FaBars />}
         </div>
-
       </div>
 
-      {/* MOBILE DROPDOWN */}
       {open && (
         <div className="mobile-dropdown">
-          <Link to="/careers" onClick={() => setOpen(false)}>
-            Careers
-          </Link>
-
-          <button onClick={handleAdminClick}>
+          <Link to="/careers" onClick={() => setOpen(false)}>Careers</Link>
+          <button onClick={() => navigate(token ? "/admin/dashboard" : "/login")}>
             {token ? "Dashboard" : "Admin Login"}
           </button>
         </div>
       )}
 
-      {/* STYLES */}
       <style>{`
-
         .navbar-pro {
-          position: sticky;
-          top: 0;
+          position: fixed;
           width: 100%;
           z-index: 1000;
-          background: rgba(15, 23, 42, 0.85);
+          transition: 0.3s;
           backdrop-filter: blur(12px);
-          border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .navbar-pro.scrolled {
+          background: rgba(15, 23, 42, 0.9);
+          box-shadow: 0 10px 30px rgba(0,0,0,0.2);
         }
 
         .container-pro {
           max-width: 1200px;
           margin: auto;
-          padding: 14px 20px;
+          padding: 16px 20px;
           display: flex;
           justify-content: space-between;
           align-items: center;
         }
 
         .logo {
-          font-weight: 700;
-          font-size: 22px;
+          font-size: 24px;
+          font-weight: 800;
           color: white;
-          text-decoration: none;
         }
 
-        /* DESKTOP */
+        .logo span {
+          color: #8b5cf6;
+        }
+
         .desktop {
           display: flex;
-          gap: 14px;
-          align-items: center;
+          gap: 16px;
         }
 
         .nav-link {
           color: #cbd5f5;
-          text-decoration: none;
           padding: 6px 12px;
-          border-radius: 8px;
-          transition: 0.3s;
+          border-radius: 10px;
         }
 
         .nav-link:hover {
@@ -109,85 +104,36 @@ const Navbar = () => {
           color: white;
         }
 
-        .nav-link.active {
-          background: rgba(99,102,241,0.2);
-          color: white;
-        }
-
         .btn-primary {
           display: flex;
-          align-items: center;
           gap: 6px;
-          padding: 6px 14px;
-          border-radius: 8px;
-          border: none;
+          padding: 8px 16px;
+          border-radius: 10px;
           background: linear-gradient(135deg,#6366f1,#8b5cf6);
           color: white;
-          font-size: 14px;
+          border: none;
           cursor: pointer;
-          transition: 0.3s;
+          box-shadow: 0 8px 20px rgba(99,102,241,0.4);
         }
 
         .btn-primary:hover {
-          transform: translateY(-2px);
+          transform: translateY(-2px) scale(1.02);
         }
 
-        /* MOBILE ICON */
         .mobile-menu {
           display: none;
           color: white;
-          font-size: 20px;
-          cursor: pointer;
         }
 
-        /* MOBILE DROPDOWN */
         .mobile-dropdown {
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-          padding: 15px 20px;
           background: #0f172a;
-          animation: slideDown 0.3s ease;
+          padding: 15px;
         }
 
-        .mobile-dropdown a,
-        .mobile-dropdown button {
-          text-align: left;
-          background: none;
-          border: none;
-          color: white;
-          padding: 10px;
-          border-radius: 8px;
-        }
-
-        .mobile-dropdown a:hover,
-        .mobile-dropdown button:hover {
-          background: rgba(255,255,255,0.1);
-        }
-
-        /* ANIMATION */
-        @keyframes slideDown {
-          from {
-            opacity: 0;
-            transform: translateY(-10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        /* RESPONSIVE */
         @media(max-width:768px){
-          .desktop {
-            display: none;
-          }
-
-          .mobile-menu {
-            display: block;
-          }
+          .desktop { display: none; }
+          .mobile-menu { display: block; }
         }
-
       `}</style>
     </nav>
   );

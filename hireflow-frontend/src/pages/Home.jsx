@@ -3,31 +3,25 @@ import Footer from "../components/Footer";
 import { motion } from "framer-motion";
 import {
   FaSearch,
-  FaBriefcase,
-  FaUsers,
-  FaRocket,
   FaCalendarAlt,
   FaMoneyBill,
+  FaFire,
 } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import { getPublicJobs } from "../services/jobService";
 import { useNavigate } from "react-router-dom";
 
+const suggestions = ["React Developer", "Backend Engineer", "UI/UX Designer"];
+
 const Home = () => {
   const [jobs, setJobs] = useState([]);
   const [search, setSearch] = useState("");
-
-  const [stats, setStats] = useState({
-    jobs: 0,
-    users: 0,
-    companies: 0,
-  });
+  const [showSuggest, setShowSuggest] = useState(false);
 
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchJobs();
-    startCounting();
   }, []);
 
   const fetchJobs = async () => {
@@ -35,118 +29,104 @@ const Home = () => {
     setJobs(data);
   };
 
-  // 🔥 SMOOTH COUNTER (0 → value)
-  const startCounting = () => {
-    const targets = {
-      jobs: 234,
-      users: 1280,
-      companies: 78,
-    };
-
-    let start = 0;
-
-    const interval = setInterval(() => {
-      start += 8;
-
-      setStats({
-        jobs: Math.min(start, targets.jobs),
-        users: Math.min(start * 5, targets.users),
-        companies: Math.min(Math.floor(start / 2), targets.companies),
-      });
-
-      if (start >= 240) clearInterval(interval);
-    }, 20);
-  };
-
   return (
     <>
       <Navbar />
 
-      {/* HERO */}
+      {/* 🔥 HERO */}
       <div className="hero">
-        <div className="container text-center">
-          <motion.h1 initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            Discover Your Next Career Move
-          </motion.h1>
 
-          <p className="sub-text">
-            AI-powered hiring platform for modern professionals
-          </p>
+        {/* GLOW ELEMENTS */}
+        <div className="glow glow1"></div>
+        <div className="glow glow2"></div>
 
-          <div className="search-box">
-            <FaSearch />
-            <input
-              placeholder="Search jobs..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <button onClick={() => navigate("/careers")}>
-              Search
-            </button>
+        <div className="container hero-grid">
+
+          {/* LEFT */}
+          <div className="hero-left">
+            <h1>
+              Discover Your <span>Next Opportunity</span>
+            </h1>
+
+            <p>
+              Smart hiring platform connecting talent with top companies.
+            </p>
+
+            {/* 🔥 SEARCH */}
+            <div
+              className="search-box"
+              onFocus={() => setShowSuggest(true)}
+              onBlur={() => setTimeout(() => setShowSuggest(false), 200)}
+            >
+              <FaSearch />
+              <input
+                placeholder="Search jobs, skills..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <button onClick={() => navigate("/careers")}>
+                Search
+              </button>
+
+              {/* 🔥 SUGGESTIONS */}
+              {showSuggest && (
+                <div className="suggestions">
+                  {suggestions.map((item, i) => (
+                    <div
+                      key={i}
+                      onClick={() => {
+                        setSearch(item);
+                        navigate("/careers");
+                      }}
+                    >
+                      {item}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
+
+          {/* RIGHT */}
+          <div className="hero-right">
+            <motion.div whileHover={{ y: -10 }} className="glass-card">
+              <FaFire /> Trending Jobs
+              <p>High demand roles updated daily</p>
+            </motion.div>
+
+            <motion.div whileHover={{ y: -10 }} className="glass-card second">
+              <FaFire /> Fast Hiring
+              <p>Apply and get response quickly</p>
+            </motion.div>
+          </div>
+
         </div>
       </div>
 
-      {/* 🔥 STATS */}
-      <div className="container stats-section">
-        <div className="row g-4 text-center">
-
-          <div className="col-md-4">
-            <div className="stat-card">
-              <h2>{stats.jobs}+</h2>
-              <p>Active Jobs</p>
-            </div>
-          </div>
-
-          <div className="col-md-4">
-            <div className="stat-card">
-              <h2>{stats.users}+</h2>
-              <p>Applicants</p>
-            </div>
-          </div>
-
-          <div className="col-md-4">
-            <div className="stat-card">
-              <h2>{stats.companies}+</h2>
-              <p>Companies</p>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      {/* FEATURES */}
-      <div className="container py-5">
-        <div className="row g-4">
-          {[ 
-            { icon: <FaBriefcase />, title: "Smart Matching" },
-            { icon: <FaUsers />, title: "Verified Employers" },
-            { icon: <FaRocket />, title: "Fast Hiring" }
-          ].map((item, i) => (
-            <div className="col-md-4" key={i}>
-              <motion.div whileHover={{ y: -10 }} className="feature-card">
-                <div className="icon">{item.icon}</div>
-                <h5>{item.title}</h5>
-                <p>We connect the right talent instantly.</p>
-              </motion.div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* JOBS */}
-      <div className="container pb-5">
+      {/* 🔥 JOBS */}
+      <div className="container jobs-section">
         <h3 className="text-center fw-bold mb-4">Trending Jobs</h3>
 
         <div className="row g-4">
           {jobs.slice(0, 6).map((job) => (
             <div key={job._id} className="col-md-4">
-              <motion.div whileHover={{ scale: 1.05 }} className="job-card">
+              <motion.div whileHover={{ y: -8 }} className="job-card">
 
-                <h5>{job.jobTitle}</h5>
-                <p className="text-muted small">
-                  {job.department} • {job.level}
-                </p>
+                <div className="job-header">
+                  <div className="avatar">
+                    {job.jobTitle.charAt(0)}
+                  </div>
+
+                  <div>
+                    <h6>{job.jobTitle}</h6>
+                    <p>{job.department}</p>
+                  </div>
+                </div>
+
+                <div className="tags">
+                  <span>{job.level}</span>
+                  <span>Full-time</span>
+                </div>
 
                 <div className="job-meta">
                   <span><FaMoneyBill /> {job.salaryRange || "N/A"}</span>
@@ -168,131 +148,148 @@ const Home = () => {
         </div>
       </div>
 
-      {/* 🔥 CTA SECTION */}
-      <div className="cta">
-        <div className="container text-center">
-          <h3>Ready to Start Your Career?</h3>
-          <p>Join thousands of professionals using HireFlow</p>
-          <button onClick={() => navigate("/careers")}>
-            Explore Jobs
-          </button>
-        </div>
-      </div>
-
       <Footer />
 
-      {/* STYLES */}
+      {/* 🎨 STYLES */}
       <style>{`
 
         .hero {
-          padding: 120px 0 60px;
-          background: linear-gradient(135deg, #0f172a, #1e293b);
+          padding: 120px 0;
+          background: linear-gradient(270deg, #0f172a, #1e293b, #0f172a);
+          background-size: 400% 400%;
+          animation: gradientMove 12s ease infinite;
           color: white;
+          position: relative;
+          overflow: hidden;
         }
 
-        .sub-text {
-          opacity: 0.8;
+        @keyframes gradientMove {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
         }
 
+        /* GLOW */
+        .glow {
+          position: absolute;
+          width: 300px;
+          height: 300px;
+          background: #6366f1;
+          filter: blur(120px);
+          opacity: 0.2;
+        }
+
+        .glow1 { top: -50px; left: -50px; }
+        .glow2 { bottom: -50px; right: -50px; }
+
+        .hero-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 50px;
+          align-items: center;
+        }
+
+        .hero h1 {
+          font-size: 48px;
+          font-weight: 800;
+        }
+
+        .hero span {
+          background: linear-gradient(135deg,#6366f1,#8b5cf6);
+          -webkit-background-clip: text;
+          color: transparent;
+        }
+
+        /* SEARCH */
         .search-box {
-          margin-top: 20px;
+          margin-top: 25px;
           display: flex;
           gap: 10px;
+          background: rgba(255,255,255,0.08);
+          padding: 14px;
+          border-radius: 50px;
+          position: relative;
+        }
+
+        .suggestions {
+          position: absolute;
+          top: 60px;
+          width: 100%;
+          background: #1e293b;
+          border-radius: 10px;
+          padding: 10px;
+        }
+
+        .suggestions div {
+          padding: 8px;
+          cursor: pointer;
+        }
+
+        .suggestions div:hover {
           background: rgba(255,255,255,0.1);
-          padding: 12px;
-          border-radius: 12px;
         }
 
-        .search-box input {
-          flex: 1;
-          border: none;
-          background: transparent;
-          color: white;
-        }
-
-        .search-box button {
-          background: linear-gradient(135deg,#6366f1,#8b5cf6);
-          border: none;
-          padding: 8px 14px;
-          border-radius: 8px;
-          color: white;
-        }
-
-        /* 🔥 STATS */
-        .stats-section {
-          margin-top: -40px;
-        }
-
-        .stat-card {
-          background: white;
-          padding: 25px;
-          border-radius: 18px;
-          box-shadow: 0 15px 40px rgba(0,0,0,0.08);
-          transition: 0.3s;
-        }
-
-        .stat-card:hover {
-          transform: translateY(-6px);
-        }
-
-        /* FEATURES */
-        .feature-card {
-          background: white;
-          padding: 25px;
+        /* GLASS CARD */
+        .glass-card {
+          background: rgba(255,255,255,0.08);
+          padding: 20px;
           border-radius: 16px;
-          text-align: center;
+          margin-bottom: 20px;
+          backdrop-filter: blur(10px);
         }
 
-        /* JOB */
+        .second {
+          margin-left: 60px;
+        }
+
+        /* JOB CARD */
         .job-card {
           background: white;
           padding: 20px;
           border-radius: 16px;
-          transition: 0.3s;
-          display: flex;
-          flex-direction: column;
         }
 
-        .job-card:hover {
-          transform: translateY(-6px);
-          box-shadow: 0 20px 40px rgba(99,102,241,0.25);
+        .job-header {
+          display: flex;
+          gap: 10px;
+        }
+
+        .avatar {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          background: #6366f1;
+          color: white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .tags span {
+          background: #eef2ff;
+          padding: 4px 8px;
+          margin-right: 5px;
+          border-radius: 6px;
         }
 
         .job-meta {
           display: flex;
           justify-content: space-between;
-          font-size: 13px;
           margin: 10px 0;
         }
 
         .job-card button {
-          margin-top: auto;
-          background: linear-gradient(135deg,#6366f1,#8b5cf6);
-          border: none;
-          padding: 8px;
-          border-radius: 8px;
-          color: white;
-        }
-
-        /* CTA */
-        .cta {
-          padding: 60px 0;
-          background: linear-gradient(135deg,#6366f1,#8b5cf6);
-          color: white;
-        }
-
-        .cta button {
-          margin-top: 15px;
-          padding: 10px 20px;
-          border: none;
+          width: 100%;
+          padding: 10px;
           border-radius: 10px;
-          background: white;
-          color: #6366f1;
+          border: none;
+          background: linear-gradient(135deg,#6366f1,#8b5cf6);
+          color: white;
         }
 
         @media(max-width:768px){
-          .search-box {
-            flex-direction: column;
+          .hero-grid {
+            grid-template-columns: 1fr;
           }
         }
 

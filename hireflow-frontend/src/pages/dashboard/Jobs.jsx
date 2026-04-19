@@ -277,29 +277,35 @@ const Jobs = () => {
 
         {/* DELETE MODAL */}
         {deleteId && (
-          <div className="overlay">
-            <div className="confirm-box">
-              <h5 className="fw-bold">Delete Job?</h5>
-              <p>This action cannot be undone.</p>
+  <div className="overlay">
+    <div className="confirm-box">
 
-              <div className="d-flex justify-content-end gap-2">
-                <button
-                  className="btn btn-light"
-                  onClick={() => setDeleteId(null)}
-                >
-                  Cancel
-                </button>
+      <div className="confirm-icon">
+        <FaTrash />
+      </div>
 
-                <button
-                  className="btn btn-danger"
-                  onClick={confirmDelete}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+      <h5 className="fw-bold">Delete Job?</h5>
+      <p>This action cannot be undone.</p>
+
+      <div className="d-flex justify-content-center gap-2 mt-3">
+        <button
+          className="btn btn-light"
+          onClick={() => setDeleteId(null)}
+        >
+          Cancel
+        </button>
+
+        <button
+          className="btn btn-danger"
+          onClick={confirmDelete}
+        >
+          Delete
+        </button>
+      </div>
+
+    </div>
+  </div>
+)}
 
         <JobModal
           show={showModal}
@@ -311,53 +317,194 @@ const Jobs = () => {
       </div>
 
       {/* STYLES */}
-      <style>{`
-        .table-box {
-          background: white;
-          border-radius: 16px;
-          padding: 16px;
-          box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-        }
 
-        .table tr:hover {
-          background: #f8fafc;
-        }
 
-        .job-card {
-          background: white;
-          padding: 18px;
-          border-radius: 16px;
-          box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-          transition: 0.3s;
-        }
+<style>{`
+/* ================= TABLE ================= */
+.table-box {
+  background: white;
+  border-radius: 16px;
+  padding: 0;
+  overflow-x: auto; /* 🔥 responsive */
+  box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+}
 
-        .job-card:hover {
-          box-shadow: 0 20px 40px rgba(99,102,241,0.2);
-        }
+.table {
+  min-width: 700px;
+  margin-bottom: 0;
+}
 
-        .salary {
-          font-size: 14px;
-          margin-bottom: 8px;
-        }
+.table thead {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 2;
+}
 
-        .overlay {
-          position: fixed;
-          inset: 0;
-          background: rgba(15, 23, 42, 0.6);
-          display: flex;
-          justify-content: center;
-          align-items: center;
-        }
+.table th {
+  font-size: 13px;
+  text-transform: uppercase;
+  color: #6b7280;
+  border-bottom: 1px solid #eee;
+}
 
-        .confirm-box {
-          background: white;
-          padding: 20px;
-          border-radius: 14px;
-          width: 320px;
-        }
-      `}</style>
+.table td {
+  vertical-align: middle;
+  padding: 14px 12px;
+}
+
+.table tbody tr {
+  transition: all 0.25s ease;
+}
+
+.table tbody tr:hover {
+  background: #f9fafb;
+  transform: scale(1.002);
+}
+
+/* Status Badge */
+.badge {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+/* Action Buttons */
+.table .btn {
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ================= CARD ================= */
+.job-card {
+  position: relative;
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(12px);
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,0.4);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.job-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #6366f1, transparent);
+  opacity: 0;
+  transition: 0.3s;
+}
+
+.job-card:hover::before {
+  opacity: 0.08;
+}
+
+.job-card:hover {
+  transform: translateY(-8px) scale(1.01);
+  box-shadow: 0 20px 50px rgba(99,102,241,0.25);
+}
+
+/* Card content */
+.job-card h5 {
+  font-size: 18px;
+}
+
+.salary {
+  font-size: 14px;
+  color: #16a34a;
+  font-weight: 500;
+}
+
+/* Actions (hidden until hover) */
+.job-card .actions {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: 0.3s;
+}
+
+.job-card:hover .actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ================= DELETE MODAL ================= */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(6px); /* 🔥 premium */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.confirm-box {
+  background: white;
+  padding: 24px;
+  border-radius: 18px;
+  width: 340px;
+  text-align: center;
+  animation: scaleIn 0.25s ease;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.confirm-icon {
+  width: 60px;
+  height: 60px;
+  background: #fee2e2;
+  color: #dc2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  font-size: 22px;
+}
+
+.confirm-box p {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.confirm-box .btn {
+  border-radius: 999px;
+  padding: 6px 18px;
+}
+
+/* Animation */
+@keyframes scaleIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 768px) {
+  .job-card {
+    padding: 16px;
+  }
+
+  .table {
+    font-size: 13px;
+  }
+}
+`}</style>
     </DashboardLayout>
   );
 };
 
 export default Jobs;
+

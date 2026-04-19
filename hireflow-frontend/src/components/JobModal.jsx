@@ -232,6 +232,20 @@ const JobModal = ({ show, handleClose, fetchJobs, editJob }) => {
               />
             </Form.Group>
 
+            {/* ✅ DESCRIPTION FIELD (NEW) */}
+            <Form.Group className="mb-3">
+              <Form.Label>Description</Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={4}
+                name="description"
+                value={form.description}
+                onChange={handleChange}
+                placeholder="Write job description, responsibilities, requirements..."
+                className="description-box"
+              />
+            </Form.Group>
+
             {/* Deadline */}
             <Form.Group className="mb-3">
               <Form.Label>Deadline</Form.Label>

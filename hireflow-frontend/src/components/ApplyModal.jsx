@@ -1,3 +1,5 @@
+
+
 import { useState } from "react";
 import { applyJob } from "../services/applicationService";
 import { toast } from "react-toastify";
@@ -21,17 +23,63 @@ const ApplyModal = ({ jobId, onClose }) => {
     resume: null,
   });
 
+  const [errors, setErrors] = useState({});
+
+  // VALIDATIONS
+  const isValidEmail = (email) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  const isValidPhone = (phone) =>
+    /^[0-9]{10}$/.test(phone);
+
+  const isValidURL = (url) =>
+    /^(https?:\/\/)?([\w\d-]+\.)+\w{2,}(\/.*)?$/.test(url);
+
   const handleChange = (e) => {
     const { name, value, files } = e.target;
+
     setForm({
       ...form,
       [name]: files ? files[0] : value,
     });
+
+    // remove error while typing
+    setErrors({ ...errors, [name]: "" });
+  };
+
+  const validate = () => {
+    let newErrors = {};
+
+    if (!form.fullName || form.fullName.trim().length < 3)
+      newErrors.fullName = "Minimum 3 characters required";
+
+    if (!isValidEmail(form.email))
+      newErrors.email = "Invalid email address";
+
+    if (!isValidPhone(form.phone))
+      newErrors.phone = "Phone must be 10 digits";
+
+    if (form.linkedin && !isValidURL(form.linkedin))
+      newErrors.linkedin = "Invalid LinkedIn URL";
+
+    if (form.portfolio && !isValidURL(form.portfolio))
+      newErrors.portfolio = "Invalid portfolio URL";
+
+    if (!form.resume)
+      newErrors.resume = "Resume is required";
+
+    return newErrors;
   };
 
   const handleSubmit = async () => {
-    const data = new FormData();
+    const validationErrors = validate();
 
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    const data = new FormData();
     Object.keys(form).forEach((key) => {
       data.append(key, form[key]);
     });
@@ -47,13 +95,11 @@ const ApplyModal = ({ jobId, onClose }) => {
 
   return (
     <div className="overlay">
-
       <motion.div
         initial={{ opacity: 0, scale: 0.85 }}
         animate={{ opacity: 1, scale: 1 }}
         className="modal-card"
       >
-
         {/* HEADER */}
         <div className="modal-header">
           <h4>Apply for this Job</h4>
@@ -66,75 +112,61 @@ const ApplyModal = ({ jobId, onClose }) => {
           {/* FULL NAME */}
           <div className="form-group">
             <label>Full Name *</label>
-            <div className="input-box">
+            <div className={`input-box ${errors.fullName ? "error" : ""}`}>
               <FaUser />
-              <input
-                name="fullName"
-                onChange={handleChange}
-                placeholder="Enter your name"
-              />
+              <input name="fullName" onChange={handleChange} />
             </div>
+            {errors.fullName && <p className="error-text">{errors.fullName}</p>}
           </div>
 
           {/* EMAIL */}
           <div className="form-group">
             <label>Email *</label>
-            <div className="input-box">
+            <div className={`input-box ${errors.email ? "error" : ""}`}>
               <FaEnvelope />
-              <input
-                name="email"
-                onChange={handleChange}
-                placeholder="Enter your email"
-              />
+              <input name="email" onChange={handleChange} />
             </div>
+            {errors.email && <p className="error-text">{errors.email}</p>}
           </div>
 
           {/* PHONE */}
           <div className="form-group">
             <label>Phone *</label>
-            <div className="input-box">
+            <div className={`input-box ${errors.phone ? "error" : ""}`}>
               <FaPhone />
-              <input
-                name="phone"
-                onChange={handleChange}
-                placeholder="Enter phone number"
-              />
+              <input name="phone" onChange={handleChange} />
             </div>
+            {errors.phone && <p className="error-text">{errors.phone}</p>}
           </div>
 
           {/* LINKEDIN */}
           <div className="form-group">
             <label>LinkedIn</label>
-            <div className="input-box">
+            <div className={`input-box ${errors.linkedin ? "error" : ""}`}>
               <FaLinkedin />
-              <input
-                name="linkedin"
-                onChange={handleChange}
-                placeholder="Profile link"
-              />
+              <input name="linkedin" onChange={handleChange} />
             </div>
+            {errors.linkedin && <p className="error-text">{errors.linkedin}</p>}
           </div>
 
           {/* PORTFOLIO */}
           <div className="form-group">
             <label>Portfolio</label>
-            <div className="input-box">
+            <div className={`input-box ${errors.portfolio ? "error" : ""}`}>
               <FaGlobe />
-              <input
-                name="portfolio"
-                onChange={handleChange}
-                placeholder="Portfolio URL"
-              />
+              <input name="portfolio" onChange={handleChange} />
             </div>
+            {errors.portfolio && <p className="error-text">{errors.portfolio}</p>}
           </div>
 
           {/* FILE */}
           <div className="form-group">
             <label>Resume *</label>
-            <div className="file-box">
+            <div className={`file-box ${errors.resume ? "error" : ""}`}>
               <FaFileUpload />
               <input type="file" name="resume" onChange={handleChange} />
             </div>
+            {errors.resume && <p className="error-text">{errors.resume}</p>}
           </div>
 
         </div>
@@ -144,17 +176,24 @@ const ApplyModal = ({ jobId, onClose }) => {
           <button className="btn-cancel" onClick={onClose}>
             Cancel
           </button>
-
           <button className="btn-submit" onClick={handleSubmit}>
             Submit Application
           </button>
         </div>
 
-      </motion.div>
+        {/* STYLES */}
+        <style>{`
+          .error {
+            border: 1px solid #ef4444 !important;
+          }
 
-      {/* STYLES */}
-      <style>{`
+          .error-text {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 5px;
+          }
 
+          
         /* OVERLAY */
         .overlay {
           position: fixed;
@@ -256,8 +295,8 @@ const ApplyModal = ({ jobId, onClose }) => {
             width: 90%;
           }
         }
-
-      `}</style>
+        `}</style>
+      </motion.div>
     </div>
   );
 };

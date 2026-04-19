@@ -67,28 +67,38 @@ const Topbar = ({ setCollapsed, collapsed, setMobileOpen }) => {
         </div>
 
         {/* Dropdown */}
-        {open && (
-          <div className="dropdown-card">
-            <div className="dropdown-header">
-              <div className="avatar big">
-                {user?.name?.charAt(0) || "A"}
-              </div>
+        {/* Dropdown */}
+{open && (
+  <div className="dropdown-card">
 
-              <div>
-                <div className="fw-semibold">
-                  {user?.name || "Admin"}
-                </div>
-                <small className="text-muted">
-                  {user?.email}
-                </small>
-              </div>
-            </div>
+    {/* Header */}
+    <div className="dropdown-header">
+      <div className="avatar big gradient">
+        {user?.name?.charAt(0) || "A"}
+      </div>
 
-            <button className="logout-btn" onClick={handleLogout}>
-              Logout
-            </button>
-          </div>
-        )}
+      <div className="user-info">
+        <div className="fw-semibold name-text">
+          {user?.name || "Admin"}
+        </div>
+        <small className="email-text">
+          {user?.email || "admin@gmail.com"}
+        </small>
+      </div>
+    </div>
+
+    <div className="divider" />
+
+    {/* Actions */}
+    <button
+      className="dropdown-item logout-btn"
+      onClick={handleLogout}
+    >
+      Logout
+    </button>
+
+  </div>
+)}
       </div>
     </div>
   );
